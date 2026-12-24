@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bogama AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: #0f0720;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .msg-user {
+      background: linear-gradient(135deg, #6d28d9, #4f46e5);
+    }
+    .msg-bot {
+      background: rgba(88, 28, 135, 0.35);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+    }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col overflow-hidden">
+  <!-- Шапка -->
+  <header class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-purple-900/50 bg-[#14092b]/90 backdrop-blur">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center font-bold text-lg">
+        B
+      </div>
+      <div>
+        <div class="font-semibold leading-tight">Bogama</div>
+        <div id="statusText" class="text-xs text-purple-300">Онлайн</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="openSettingsBtn"
+        type="button"
+        aria-label="Налаштування"
+        class="w-10 h-10 rounded-xl bg-purple-950/70 border border-purple-600/40 flex items-center justify-center text-purple-200 hover:text-white hover:bg-purple-900/70 transition"
+        title="Налаштування"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+      <button
+        id="newChatBtn"
+        type="button"
+        class="px-3.5 py-2 rounded-xl bg-purple-900/60 border border-purple-500/40 text-sm font-medium hover:bg-purple-800/70 transition"
+      >
+        + Новий чат
+      </button>
+    </div>
+  </header>
+
+  <!-- Стрічка повідомлень -->
+  <main id="chatBox" class="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+    <div class="msg-bot max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed">
+      Привіт! Відкрий Налаштування у шапці, щоб вставити Gemini API-ключ, або напиши запитання.
+    </div>
+  </main>
+
+  <!-- Нижня панель -->
+  <footer class="shrink-0 px-4 py-3 border-t border-purple-900/50 bg-[#14092b]/95 space-y-2.5">
+    <div class="flex items-center gap-2 text-xs">
+      <button type="button" class="px-3 py-1 rounded-full bg-purple-700/80 text-white font-medium">Чат</button>
+      <button type="button" id="photoHintBtn" class="px-3 py-1 rounded-full bg-purple-950/70 text-purple-200 border border-purple-700/40">Фото</button>
+      <button type="button" id="searchPhotoHintBtn" class="px-3 py-1 rounded-full bg-purple-950/70 text-purple-200 border border-purple-700/40">Пошук фото</button>
+    </div>
+
+    <form id="chatForm" class="flex items-center gap-2">
+      <input
+        id="promptInput"
+        type="text"
+        placeholder="Напиши запитання..."
+        autocomplete="off"
+        class="flex-1 rounded-2xl bg-[#1d0f3a] border border-purple-700/50 px-4 py-3 text-sm text-white placeholder-purple-300/60 focus:outline-none focus:border-purple-400"
+      />
+      <button
+        type="submit"
+        class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center font-bold hover:opacity-95 transition shrink-0"
+        aria-label="Надіслати"
+      >
+        ➤
+      </button>
+    </form>
+  </footer>
+
+  <!-- Модальне вікно Налаштування Bogama -->
+  <div
+    id="settingsModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-[#1d0e38] border border-purple-500/40 p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold text-white">Налаштування Bogama</h2>
+        <button
+          id="closeSettingsBtn"
+          type="button"
+          class="w-9 h-9 rounded-full text-purple-200 hover:bg-purple-800/50 text-xl leading-none"
+          aria-label="Закрити"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label for="apiKeyInput" class="block text-sm font-medium text-purple-100">
+          Gemini API-ключ
+        </label>
+        <div class="relative">
+          <input
+            id="apiKeyInput"
+            type="password"
+            placeholder="AIza..."
+            class="w-full rounded-2xl bg-[#120826] border border-purple-700/60 px-4 py-3 pr-12 text-sm text-white focus:outline-none focus:border-purple-400"
+          />
+          <button
+            id="toggleKeyBtn"
+            type="button"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-purple-300 hover:text-white"
+          >
+            Показати
+          </button>
+        </div>
+
+        <a
+          href="https://aistudio.google.com/apikey"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-purple-400/70 bg-purple-900/40 px-4 py-3 text-sm font-medium text-purple-100 hover:bg-purple-800/60 transition"
+        >
+          Отримати ключ у Google AI Studio ↗
+        </a>
+
+        <ol class="text-xs text-purple-200/80 space-y-1 pt-1 list-decimal list-inside">
+          <li>Натисни кнопку вище, увійди в Google та натисни <strong>Create API key</strong>.</li>
+          <li>Скопіюй рядок (<code class="text-purple-100">AIza...</code>), встав сюди і натисни <strong>Зберегти</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="modelInput" class="block text-sm font-medium text-purple-100">
+          Модель Gemini
+        </label>
+        <input
+          id="modelInput"
+          type="text"
+          value="gemini-2.5-flash"
+          class="w-full rounded-2xl bg-[#120826] border border-purple-700/60 px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-400"
+        />
+        <p class="text-xs text-purple-300/75">
+          За замовчуванням: gemini-2.5-flash.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button
+          id="cancelSettingsBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-2xl bg-purple-950/80 border border-purple-700/50 text-sm text-purple-100 hover:bg-purple-900/70 transition"
+        >
+          Скасувати
+        </button>
+        <button
+          id="saveSettingsBtn"
+          type="button"
+          class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-500 text-sm font-semibold text-white hover:opacity-95 transition"
+        >
+          Зберегти
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bogama_gemini_key';
+    const STORAGE_MODEL = 'bogama_gemini_model';
+    const DEFAULT_MODEL = 'gemini-2.5-flash';
+
+    const chatBox = document.getElementById('chatBox');
+    const chatForm = document.getElementById('chatForm');
+    const promptInput = document.getElementById('promptInput');
+    const newChatBtn = document.getElementById('newChatBtn');
+    const statusText = document.getElementById('statusText');
+
+    const settingsModal = document.getElementById('settingsModal');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelInput = document.getElementById('modelInput');
+    const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+
+    let history = [];
+
+    function getApiKey() {
+      return (localStorage.getItem(STORAGE_KEY) || '').trim();
+    }
+
+    function getModel() {
+      return (localStorage.getItem(STORAGE_MODEL) || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+    }
+
+    function openSettings() {
+      apiKeyInput.value = getApiKey();
+      modelInput.value = getModel();
+      apiKeyInput.type = 'password';
+      toggleKeyBtn.textContent = 'Показати';
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    }
+
+    function closeSettings() {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    }
+
+    openSettingsBtn.addEventListener('click', openSettings);
+    closeSettingsBtn.addEventListener('click', closeSettings);
+    cancelSettingsBtn.addEventListener('click', closeSettings);
+
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) closeSettings();
+    });
+
+    toggleKeyBtn.addEventListener('click', () => {
+      const isHidden = apiKeyInput.type === 'password';
+      apiKeyInput.type = isHidden ? 'text' : 'password';
+      toggleKeyBtn.textContent = isHidden ? 'Сховати' : 'Показати';
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      const key = apiKeyInput.value.trim();
+      const model = modelInput.value.trim() || DEFAULT_MODEL;
+      localStorage.setItem(STORAGE_KEY, key);
+      localStorage.setItem(STORAGE_MODEL, model);
+      closeSettings();
+      appendMessage('bot', key ? `Ключ збережено. Модель: ${model}.` : 'API-ключ очищено.');
+    });
+
+    function appendMessage(role, text) {
+      const el = document.createElement('div');
+      el.className = role === 'user'
+        ? 'msg-user max-w-[82%] ml-auto rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap'
+        : 'msg-bot max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap';
+      el.textContent = text;
+      chatBox.appendChild(el);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return el;
+    }
+
+    newChatBtn.addEventListener('click', () => {
+      history = [];
+      chatBox.innerHTML = '';
+      appendMessage('bot', 'Новий чат створено. Чим можу допомогти?');
+    });
+
+    document.getElementById('photoHintBtn').addEventListener('click', () => {
+      appendMessage('bot', 'Завантаження фото ще не підключене — поки що працює текстовий чат.');
+    });
+
+    document.getElementById('searchPhotoHintBtn').addEventListener('click', () => {
+      appendMessage('bot', 'Пошук фото ще не підключене — поки що працює текстовий чат.');
+    });
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      promptInput.value = '';
+      appendMessage('user', text);
+      history.push({ role: 'user', parts: [{ text }] });
+
+      const apiKey = getApiKey();
+      const model = getModel();
+
+      if (!apiKey) {
+        appendMessage(
+          'bot',
+          'API-ключ не вказано. Відкрий Налаштування у верхньому меню та встав ключ Gemini (AIza...).'
+        );
+        return;
+      }
+
+      const thinkingEl = appendMessage('bot', 'Думаю...');
+      statusText.textContent = 'Генерує...';
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: history })
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const reply =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text || '')
+            .join('')
+            .trim() || 'Порожня відповідь від моделі.';
+
+        thinkingEl.textContent = reply;
+        history.push({ role: 'model', parts: [{ text: reply }] });
+      } catch (err) {
+        thinkingEl.textContent = `Помилка запиту до Gemini: ${err.message}`;
+      } finally {
+        statusText.textContent = 'Онлайн';
+      }
+    });
+  </script>
+</body>
+</html>
